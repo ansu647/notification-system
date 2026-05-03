@@ -1,98 +1,101 @@
-import { useEffect, useState } from "react";
-import { fetchNotifications } from "./api";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import {
+  CssBaseline, AppBar, Toolbar, Typography,
+  Tabs, Tab, Box, Container,
+} from "@mui/material";
 
-// IMPORT LOGGER
-import { Log, setToken } from "../../logging_middleware/logger";
+import AllNotifications    from "./pages/AllNotifications";
+import PriorityNotifications from "./pages/PriorityNotifications";
 
-// SET TOKEN
-setToken("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJNYXBDbGFpbXMiOnsiYXVkIjoiaHR0cDovLzIwLjI0NC41Ni4xNDQvZXZhbHVhdGlvbi1zZXJ2aWNlIiwiZW1haWwiOiJhczIxNTJAc3JtaXN0LmVkdS5pbiIsImV4cCI6MTc3NzcwMjkzNSwiaWF0IjoxNzc3NzAyMDM1LCJpc3MiOiJBZmZvcmQgTWVkaWNhbCBUZWNobm9sb2dpZXMgUHJpdmF0ZSBMaW1pdGVkIiwianRpIjoiNmRmOWZhYzUtZjg2MC00NzkwLThkMTQtYjc0MmZiNDA4NDRmIiwibG9jYWxlIjoiZW4tSU4iLCJuYW1lIjoiYW5zdSBzaW5oYSIsInN1YiI6Ijg0YjRiZjdmLWY4Y2UtNDNlNS1iMDJkLTdhZWZjMDI5ZjA3MyJ9LCJlbWFpbCI6ImFzMjE1MkBzcm1pc3QuZWR1LmluIiwibmFtZSI6ImFuc3Ugc2luaGEiLCJyb2xsTm8iOiJyYTIzMTEwMDMwMTA0NzUiLCJhY2Nlc3NDb2RlIjoiUWticHhIIiwiY2xpZW50SUQiOiI4NGI0YmY3Zi1mOGNlLTQzZTUtYjAyZC03YWVmYzAyOWYwNzMiLCJjbGllbnRTZWNyZXQiOiJYd1pIRGJ4bkRUYlNKY2RzIn0.cyElyhdPLw9An9zmSZI-1FTGe_BCOym0RfcxSc1-ZZ0");
+// ─── MUI Dark Theme ────────────────────────────────────────────────────────
+const theme = createTheme({
+  palette: {
+    mode: "dark",
+    primary:    { main: "#818cf8" },
+    secondary:  { main: "#fbbf24" },
+    success:    { main: "#34d399" },
+    warning:    { main: "#fb923c" },
+    error:      { main: "#f87171" },
+    background: { default: "#0f172a", paper: "#1e293b" },
+  },
+  typography: {
+    fontFamily: "'Inter', sans-serif",
+    h4: { fontWeight: 700 },
+    h6: { fontWeight: 700 },
+  },
+  shape: { borderRadius: 12 },
+  components: {
+    MuiCard:  { styleOverrides: { root: { backgroundImage: "none" } } },
+    MuiChip:  { styleOverrides: { root: { fontWeight: 600 } } },
+  },
+});
 
-function App() {
-  const [data, setData] = useState([]);
-  const [filter, setFilter] = useState("All");
-  const [limit, setLimit] = useState(10);
-
-  useEffect(() => {
-    // LOG: API CALL START
-    Log("frontend", "info", "api", "Fetching notifications");
-
-    fetchNotifications()
-      .then((res) => {
-        setData(res);
-
-        // LOG: SUCCESS
-        Log("frontend", "info", "component", "Data loaded successfully");
-      })
-      .catch((err) => {
-        console.error(err);
-
-        // LOG: ERROR
-        Log("frontend", "error", "api", "Failed to fetch notifications");
-      });
-  }, []);
-
-  // PRIORITY LOGIC
-  const weight = {
-    Placement: 3,
-    Result: 2,
-    Event: 1
-  };
-
-  const sortedData = [...data].sort((a, b) => {
-    if (weight[b.Type] !== weight[a.Type]) {
-      return weight[b.Type] - weight[a.Type];
-    }
-    return new Date(b.Timestamp) - new Date(a.Timestamp);
-  });
-
-  // FILTER
-  const filteredData =
-    filter === "All"
-      ? sortedData
-      : sortedData.filter((n) => n.Type === filter);
-
-  // TOP N LIMIT
-  const finalData = filteredData.slice(0, limit);
+// ─── Navigation Tabs ────────────────────────────────────────────────────────
+// Using onClick + useNavigate instead of component={Link}
+// to avoid the React 18/MUI v5 "Element type is invalid" crash.
+function NavTabs() {
+  const navigate    = useNavigate();
+  const { pathname } = useLocation();
+  const value       = pathname === "/priority" ? 1 : 0;
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1>📢 Notifications</h1>
-
-      {/* FILTER */}
-      <label>Filter: </label>
-      <select onChange={(e) => setFilter(e.target.value)}>
-        <option value="All">All</option>
-        <option value="Event">Event</option>
-        <option value="Result">Result</option>
-        <option value="Placement">Placement</option>
-      </select>
-
-      {/* LIMIT */}
-      <label style={{ marginLeft: 20 }}>Show: </label>
-      <select onChange={(e) => setLimit(Number(e.target.value))}>
-        <option value={5}>Top 5</option>
-        <option value={10}>Top 10</option>
-        <option value={20}>Top 20</option>
-      </select>
-
-      {/* DISPLAY */}
-      {finalData.map((n) => (
-        <div
-          key={n.ID}
-          style={{
-            border: "1px solid #ccc",
-            margin: "10px 0",
-            padding: "10px",
-            borderRadius: "8px"
-          }}
-        >
-          <b>{n.Type}</b>
-          <p>{n.Message}</p>
-          <small>{n.Timestamp}</small>
-        </div>
-      ))}
-    </div>
+    <Tabs
+      value={value}
+      textColor="inherit"
+      indicatorColor="secondary"
+      sx={{ ml: 2 }}
+    >
+      <Tab
+        label="📋 All Notifications"
+        onClick={() => navigate("/")}
+        sx={{ textTransform: "none", fontWeight: 600, minHeight: 48 }}
+      />
+      <Tab
+        label="⭐ Priority View"
+        onClick={() => navigate("/priority")}
+        sx={{ textTransform: "none", fontWeight: 600, minHeight: 48 }}
+      />
+    </Tabs>
   );
 }
 
-export default App;
+// ─── App Shell ──────────────────────────────────────────────────────────────
+export default function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <BrowserRouter>
+        <AppBar
+          position="sticky"
+          elevation={0}
+          sx={{
+            borderBottom: "1px solid",
+            borderColor: "divider",
+            backdropFilter: "blur(12px)",
+            background: "rgba(15,23,42,0.85)",
+          }}
+        >
+          <Toolbar>
+            <Typography variant="h6" sx={{ letterSpacing: "-0.5px" }}>
+              📢 Campus Notifications
+            </Typography>
+            <NavTabs />
+          </Toolbar>
+        </AppBar>
+
+        <Box
+          component="main"
+          sx={{ minHeight: "100vh", bgcolor: "background.default", py: 4 }}
+        >
+          <Container maxWidth="lg">
+            <Routes>
+              <Route path="/"         element={<AllNotifications />} />
+              <Route path="/priority" element={<PriorityNotifications />} />
+            </Routes>
+          </Container>
+        </Box>
+      </BrowserRouter>
+    </ThemeProvider>
+  );
+}
