@@ -1,18 +1,10 @@
-/**
- * Frontend priority utilities — mirrors the backend logic.js algorithm.
- * Used by the Priority Notifications page to rank items client-side
- * (the server API cannot apply our custom priority formula).
- */
-
 const TYPE_WEIGHT = { Placement: 3, Result: 2, Event: 1 };
 
-/** Compute composite priority score. Higher = more important. */
 export const getPriorityScore = (n) => {
   const weight = TYPE_WEIGHT[n.Type] ?? 0;
   return weight * 1_000_000_000 + new Date(n.Timestamp).getTime();
 };
 
-/** Min-Heap: root = lowest priority. Keeps top-K in O(N log K). */
 class MinHeap {
   constructor() { this.heap = []; }
   size() { return this.heap.length; }
@@ -49,12 +41,6 @@ class MinHeap {
   }
 }
 
-/**
- * Return the top-N highest-priority notifications (O(N log K)).
- * @param {Object[]} list - All notifications
- * @param {number} n      - How many to return
- * @returns {Object[]}    Sorted descending by priority score
- */
 export const getTopNotifications = (list, n) => {
   if (!list?.length) return [];
   if (n >= list.length) {

@@ -1,14 +1,10 @@
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
-import {
-  CssBaseline, AppBar, Toolbar, Typography,
-  Tabs, Tab, Box, Container,
-} from "@mui/material";
+import { CssBaseline, AppBar, Toolbar, Typography, Tabs, Tab, Box, Container } from "@mui/material";
 
-import AllNotifications    from "./pages/AllNotifications";
+import AllNotifications from "./pages/AllNotifications";
 import PriorityNotifications from "./pages/PriorityNotifications";
 
-// ─── MUI Dark Theme ────────────────────────────────────────────────────────
 const theme = createTheme({
   palette: {
     mode: "dark",
@@ -31,21 +27,13 @@ const theme = createTheme({
   },
 });
 
-// ─── Navigation Tabs ────────────────────────────────────────────────────────
-// Using onClick + useNavigate instead of component={Link}
-// to avoid the React 18/MUI v5 "Element type is invalid" crash.
 function NavTabs() {
-  const navigate    = useNavigate();
+  const navigate     = useNavigate();
   const { pathname } = useLocation();
-  const value       = pathname === "/priority" ? 1 : 0;
+  const value        = pathname === "/priority" ? 1 : 0;
 
   return (
-    <Tabs
-      value={value}
-      textColor="inherit"
-      indicatorColor="secondary"
-      sx={{ ml: 2 }}
-    >
+    <Tabs value={value} textColor="inherit" indicatorColor="secondary" sx={{ ml: 2 }}>
       <Tab
         label="📋 All Notifications"
         onClick={() => navigate("/")}
@@ -60,7 +48,6 @@ function NavTabs() {
   );
 }
 
-// ─── App Shell ──────────────────────────────────────────────────────────────
 export default function App() {
   return (
     <ThemeProvider theme={theme}>
@@ -84,10 +71,7 @@ export default function App() {
           </Toolbar>
         </AppBar>
 
-        <Box
-          component="main"
-          sx={{ minHeight: "100vh", bgcolor: "background.default", py: 4 }}
-        >
+        <Box component="main" sx={{ minHeight: "100vh", bgcolor: "background.default", py: 4 }}>
           <Container maxWidth="lg">
             <Routes>
               <Route path="/"         element={<AllNotifications />} />
