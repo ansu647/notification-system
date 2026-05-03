@@ -6,13 +6,12 @@ import react from "@vitejs/plugin-react";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  base: "/notification-system/",
   plugins: [react()],
   server: {
     port: 5713,
     strictPort: true,
     fs: {
-      // Allow Vite to serve files from the parent directory
-      // so it can resolve ../../logging_middleware/logger.js
       allow: [path.resolve(__dirname, "..")],
     },
   },
